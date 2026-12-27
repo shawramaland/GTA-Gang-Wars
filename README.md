@@ -2,7 +2,11 @@
 
 Gang wars and living gangs for GTA III and Vice City. Version 0.31.
 
-<!-- pictures -->
+![Vice City: two gangs fighting in the street](Pictures/street-war.gif)
+
+![Crews at work in Vice City and GTA III](Pictures/crews-at-work.gif)
+
+*Recorded in the games.*
 
 - Wars build up before the first shot. Both crews bring more men, call for backup and use cover, and a losing crew can break and run.
 - Gangs live on the streets: corners, walking crews, patrol cars, card games, and crews at work in their own places.
