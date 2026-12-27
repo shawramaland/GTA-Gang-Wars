@@ -1,0 +1,474 @@
+CLASSIC WAR ZONES   /   v0.29 experimental
+GTA III and Vice City   /   Original Windows PC 1.0 English, 32-bit
+
+UPGRADE
+Close the game. Move your old War Zones ASI out of the game folder and copy
+in the new ASI for that game. Copy the new INI too if you want to change the
+new settings. An old INI still works: its short war timers are ignored.
+This version has not been run in the games yet. keep your old ASI.
+
+NEW IN v0.29
+GTA III: the respect meters look like the game now: its own font and colours,
+as wide as the radar and right above it. They follow your widescreen fix.
+Full and green is respected, empty is hated. They come up when you enter a
+gang's streets and when something changes, then go away. The part you just won
+or lost lights up for a moment.
+In the INI: RespectMeters=2 keeps them on the screen, 0 turns them off.
+Vice City: nothing changed.
+
+NEW IN v0.28
+GTA III: respect, as in GTA 2, but it follows the story. Vice City is the same
+as v0.27.
+The missions you have finished decide how each gang feels about you:
+Mafia      warms up with Luigi, Joey and Toni. Enemies after Sayonara Salvatore
+Triads     enemies after The Pick-Up or Trial By Fire
+Diablos    warm up with El Burro. Enemies after Uzi Rider
+Yakuza     warm up with Asuka and Kenji. The story never turns them on you
+Yardies    warm up with King Courtney. Enemies after Kingdom Come
+Cartel     enemies from the first minute
+Red Jacks  warm up with D-Ice, the Nines hate you for it
+What you do on the street moves it from there, as far as the story allows. Kill
+a gang's men or burn what stands at their working place and they like you less,
+and their enemies like you more. They forget slowly. Kills during missions and
+rampages do not count.
+Hated      shot at on sight. If it is your own doing they send a car as well
+Disliked   they tell you to go, then draw, then shoot
+Neutral    as before
+Liked      they raise a hand and let you look around where they work
+Respected  a crew near by steps in when another gang attacks you
+Small meters above the radar show the gangs around you, with an arrow when
+something changes.
+Street wars follow the story too: the Yardies no longer fight the Cartel, who
+are their partners, but the Diablos.
+Your saves are not touched. It is kept in a small .rsp file next to the plugin
+and goes with the save you load. Delete the file to be forgiven.
+New in the INI: Respect, RespectMeters, GangHits. An old INI works too.
+Not played yet, keep v0.27 as a backup.
+
+NEW IN v0.27
+GTA III only. Vice City is the same as v0.26.
+Sitting: a man could sit down where he stopped walking, up to a metre beside
+his crate, or fold in half over his knees when the game played its out-of-
+breath idle. Now he is always on the seat, upright and facing the table.
+The gangs' working places fill up before you get there, also when you drive.
+Hepburn Heights gets two different Stallions instead of the same one twice.
+Crates, tables, bottles and tools get darker at night, like the people. The
+fire in the barrel keeps glowing.
+Nothing new in the INI. Not played yet, keep v0.26 as a backup.
+
+NEW IN v0.26
+GTA III: fixes for things that were made for Vice City first.
+Smoking, drinking and sitting now connect after the game has loaded. Skin and
+Bones may replace the same piece of the game while loading, and then v0.25
+would have lost them without a word.
+Uzis go to the gangs that have them in the story: Yakuza, Cartel and Hoods.
+The old rule used Vice City's gang numbers and gave them to the Diablos.
+ForelliSkins=0 no longer keeps the Yardies out of their own wars.
+Somebody who is shot while sitting is on his feet at once.
+Vice City: nothing changed, same places, crews and poses.
+Log line in GTA III: "Hands and seats connected to the body renderer".
+Nothing new in the INI. Not played yet, keep v0.24 as a backup.
+
+NEW IN v0.25
+GTA III catches up with Vice City.
+Gangs are where the game's own script has them: Mafia in Saint Mark's, Triads
+in Chinatown and at the fish factory, Diablos in Hepburn Heights, Yakuza in
+Torrington, Yardies in Newport, Cartel in Fort Staunton and Cedar Grove, Red
+Jacks and Nines in Wichita Gardens. Everywhere else there are no gang crews
+and no automatic wars. Luigi's club keeps a few Mafia men.
+They smoke, drink, sit on crates round a boombox, play cards and stand at a
+barrel that burns at night. Every gang likes different things.
+Each gang has a place where it works:
+Mafia    the car park opposite Joey's garage: two stolen cars, hoods up
+Triads   the fish factory yard: crates into the fish van, counting
+Diablos  the plaza in Hepburn Heights: Stallions, El Burro's magazines
+Yakuza   Kenji's casino: doormen, polishing the Stinger, cases into the boot
+Yardies  the alley behind 8-Ball's Newport shop: weighing, bagging, loading
+Cartel   the building site in Fort Staunton: SPANK into the Cruiser
+Hoods    the yard by D-Ice's phones: Red Jacks working on two vans
+Red Jacks and Nines are enemies, so they no longer share a group.
+Drinks, cigarettes and sitting need the Skin and Bones people you have.
+Taking blocks yourself, soldiers and the coloured map stay in Vice City.
+Vice City: same places, crews and poses as in v0.24.
+Nothing new in the INI. Not run in the games yet, keep v0.24 as a backup.
+
+NEW IN v0.24
+Every gang drives its own car, on patrol, in a drive-by and as backup:
+Cubans Cuban Hermes, Haitians Voodoo, Sharks Gang Burrito, Bikers two Angels,
+Diaz Sentinel, Forellis Sentinel XS, Tommy's men a black Admiral.
+GTA III: Mafia Sentinel, Belly-Up van, Diablo Stallion, Yakuza Stinger,
+Yardie Lobo, Cartel Cruiser and Hoods Rumpo.
+The passenger stays in the car. The game's own command used to put him out in
+the middle of the road as soon as a car was sent on its way.
+Patrol cars start farther away, on a real lane, facing the way of the traffic.
+A car that brings backup stops at the side of the road.
+No war starts by itself while a rival gang is working next to you.
+If a gang's car cannot be loaded there is no car, never a random one.
+Not run in the games yet, keep v0.23 as a backup.
+
+NEW IN v0.23
+Vice City: every gang has a place of its own where it works, like Tommy's.
+Haitians  Auntie Poulet's yard: they cook, bag and load solvent in a Voodoo.
+Cubans    Cafe Robina: coffee, counting the takings, sacks into the Hermes.
+Bikers    The Greasy Chopper: two bikes in repair, crates of beer.
+Sharks    a mansion on Prawn Island: stolen televisions, car radios, a van.
+Diaz      the container yard in Viceport: product between two trailers.
+Six men each, only one place at a time, and fewer hangouts right next to it.
+Win the district and Tommy's men do the work there. Shoot at them, burn their
+vehicle or take it, and all of them come for you at once.
+Your war builds up. After the first dead man rivals near by draw, after the
+second they shout for backup, after the third (or their vehicle on fire) you
+have 12-15 seconds to find cover. Then the first wave comes, with one carload
+if the road is free. Leave in time and it is called off.
+The three fixed hangouts next to these places are replaced by them. Tommy's
+guards, workers and all poses are the same as in v0.22.
+GTA III is the same as v0.22.
+New in the INI: GangOperations, WarBuildUp. An old INI works too.
+Not run in the games yet, keep v0.22 as a backup.
+
+NEW IN v0.22
+Vice City: no gangs on the beach side (Vice Point, Washington Beach, Ocean
+Beach and Leaf Links) or at Escobar Airport. No hangouts, crews, gang cars or automatic wars there,
+and no colour on the map. Your own properties there stay yours. The original
+game does the same: its gangs are in Little Haiti, Little Havana, Downtown
+and on Prawn Island. Key K still starts a fight anywhere.
+Both games: blocks go with your save game. What you win stays yours once you
+save. Load an older save and the block belongs to its old gang again.
+The .trf file of v0.19 to v0.21 has no times in it and is not used any more:
+the blocks start as in the story.
+Nothing new in the INI. Guards, workers and poses are the same. Not run in
+the games yet, keep v0.21 as a backup.
+
+NEW IN v0.21
+Vice City: every property you bought is your own block, even in a district of
+another gang. It is pink on the radar and the pause map, rival hangouts and
+crews stay across the street, and rivals cannot take it from you.
+Killing rivals next to your shop still starts the war for their district.
+Before you own the mansion nothing changes. GTA III is the same as v0.20.
+Nothing new in the INI, and your .trf file stays valid. Guards, workers and
+poses are the same. Not run in the games yet, keep v0.20 as a backup.
+
+NEW IN v0.20
+Vice City: you see whose block it is. The radar and the map in the pause menu
+are coloured by gang, with the names of the districts and a list of who holds
+how many. Yours are pink. A block that is fought over flashes.
+The borders are the ones the game itself shows by name, so "Little Haiti" on
+screen is Little Haiti here. Blocks you already won stay won.
+A gang you beat is gone from its block. Its fixed hangout is taken over, no
+crews or cars of it pass through any more, the game's own cars there are the
+new owner's, and whoever was still on the street runs off.
+Clearer messages: what the war is about, what you won, and whose block you
+walk into (each once).
+GTA III: a beaten gang does not come back to its block. No coloured map yet.
+New in the INI: TurfMap=1, 0 turns the colours off. An old INI works too.
+Places, crews and poses are the same as in v0.19. Not run in the games yet,
+keep v0.19 as a backup.
+
+NEW IN v0.19
+Vice City, once you own the mansion:
+Your soldiers. Look at one of Tommy's men and press G. He follows you, gets
+in your car and shoots at whoever attacks you, but not at the police. Up to 3.
+Press G right in front of him and he goes back. They leave you in missions.
+Your wars. Kill three men of the gang that owns the block within a minute and
+they come for you in three waves, each with better guns. The last men are on
+the radar. Win, and the block is yours: Tommy's men walk there instead.
+Run 120 m away or die, and they keep it.
+Warnings. Rivals look at you when you hang around their corner, then pull
+their guns, then shoot. Walk away and they calm down.
+Both games:
+Blocks change hands. A gang that loses two street wars in a row on its own
+block loses the block. It is kept in a .trf file next to the plugin, never in
+your save. Delete the file to start over.
+More fighting from behind parked cars, fewer automatic wars, and no more
+"Trouble nearby" text for them.
+Places, crews and poses are the same as in v0.18. Not run in the games yet,
+keep v0.18 as a backup.
+
+NEW IN v0.18
+Vice City: guards fold their hands straight. The shoulders are square, both
+arms are alike and the hands hang low in the middle.
+GTA III is the same as v0.17. Nothing new in the INI. Not run in the games
+yet, keep v0.17 as a backup.
+
+NEW IN v0.17
+Vice City: guards who stand with their hands folded have both arms again.
+One arm used to go through the stomach. The hands now meet in front of it.
+Both games: nothing is asked about places off the map (see Ragdolls v0.80).
+Nothing new in the INI. Not run in the games yet, keep v0.16 as a backup.
+
+NEW IN v0.16
+Vice City: hands and lips now fit the men the game really shows. v0.15 was
+measured on an unused second copy of the two Vercetti men in gta3.img, so the
+blond one smoked without a cigarette and the red-haired one held it at his
+chin. Every gang has its own measurements now. GTA III is the same as v0.15.
+
+NEW IN v0.15
+Vice City: people hold things properly. Cigarettes sit between two fingers,
+the filter goes to the lips, the tip glows on the drag and the smoke comes
+out afterwards. The clipboard rests on the left hand, the pen tip is on the
+paper and writes line by line. Bottles, cups, straws, ice cream, pizza,
+spanners, sponges, money and boxes are held in the hand as well, and nobody
+snaps into a pose. Places, crews and fights are the same as in v0.14.
+Both games: the "this add-on takes" time in the log is right now.
+Nothing new in the INI. Not run in the games yet, keep v0.14 as a backup.
+
+NEW IN v0.14, BOTH GAMES
+Less work per frame: the log file stays open instead of being opened for
+every line, and memory checks are remembered for one clock tick. The
+"Street war" log line now says how much time this add-on takes.
+Fights and gang places are the same as in v0.13. Use it together with
+Classic Ragdolls v0.78: that one fixes the crash and most of the lost FPS.
+
+NEW IN v0.13, BOTH GAMES
+Fights   Once the shooting starts, men run to cover: cars, low walls, crates.
+         They fire a burst, duck and come up again. A few run round the side.
+         One or two push up while the others keep firing. A badly hurt man
+         pulls back behind something and carries on. They spread their
+         targets, so not everybody shoots the same man.
+         In an open street without cover they spread out and hold.
+FPS      8 men per crew alive at once, where it was up to 12. The rest of the
+         crew arrives in waves as others fall, so a war is as big as before.
+         LivePerCrew=8 (2-16) replaces ActivePerCrew, so an old INI does not
+         bring the 12 back.
+Tactics=0 gives the old walk-and-shoot fights.
+The gang places in Vice City are not touched.
+
+NEW IN v0.12, VICE CITY
+Places   Every work spot, break spot and guard post is now set by hand and
+         checked against the real map: 11 places, inside and out. Doors, the
+         mansion carpet and the way in and out are kept free. A man who is in
+         your way steps aside. Kaufman's crew works inside the garage. The
+         Boatyard and Pole Position now really get their crews.
+Sitting  Couch, stools and crates are moved and lowered to fit the game's own
+         sitting pose. Men sit on the seat, not in the backrest.
+Fewer    Six men at work and two guards at a business, where v0.11 could pile
+         up about 24. The mansion has at most two seated pairs at a time.
+         No extra Vercetti corners or patrols where a crew already works.
+New setting names, so an old INI does not bring the crowd back:
+         MenPerBusiness=6 (0-8)   MansionPairs=2 (0-3)
+         BusinessCrew and MansionGroups are no longer read.
+GTA III  Nothing changed for that game except the version number.
+
+NEW IN v0.11, VICE CITY
+Each business you own has men at work, plus the two door guards.
+  Sunshine Autos   Fixing cars: hood up, tools, tyres, polishing, a foreman
+  Kaufman Cabs     Fixing cabs: the same with two Kaufman cabs
+  Cherry Popper    Loading the ice cream van, packing bags, runners taking
+                   them out to the street and coming back
+  Print Works      Counting at a bench, carrying bundles into a van
+  InterGlobal      A film camera and crew, loading gear
+  Boatyard         Moving crates, a parts bench
+  Malibu Club      Bouncers and ropes, valets on the cars, crates for the bar.
+                   Inside: men drinking and men walking the floor
+  Pole Position    Bouncers and ropes, a valet, deliveries, men on a break
+  Mansion          More men outside and in the hall
+Guards now stand one on each side of the door, in the same place every visit,
+facing the street. Automatic wars stay away while you are within 150 metres of
+a business. If you start one with a key right next to it, the crew leaves.
+
+Settings: MenPerBusiness, BusinessCars=1, BusinessPeace=150.
+If the game gets slow, set MenPerBusiness=4.
+Log: "Business - Sunshine Autos, 6 of 6 men at work, fixing cars",
+"Business vehicle ready ... hood up", "Business work poses drawn".
+
+NEW IN v0.10, BOTH GAMES
+Wars     Two crews of six walk up, face off, argue, and draw guns one by one
+         for about 10-17 seconds. Then the rest arrive in waves of three.
+         A losing crew can run. The winners hold the street for a while.
+         Some standoffs cool down without a shot. K shows a shorter build-up.
+         75-160 seconds between automatic wars. Changing block no longer
+         starts one. The gang that owns the block is always one side.
+Gangs    Every gang has its own blocks. Crews of 4-6 hang out on corners:
+         talking, dealing, a lookout watching the road. People leave and new
+         ones walk in. Groups of 3-4 walk the neighbourhood. They turn to you
+         when you come close, and join in when their gang fights nearby.
+Vice City only: beer, cigarettes, coffee, a boombox and cooler, card tables,
+         and a barrel that burns at night. GTA III crews have no props.
+GTA III  Crews no longer vanish behind the camera as they arrive.
+
+SETTINGS WORTH KNOWING
+BuildUp=13  FirstGroup=6  Aftermath=11  QuietMin=75  QuietMax=160
+FighterHealth=150  FighterAccuracy=40   lower health = shorter fights
+GangCorners=2  GangWalkers=1  GangLifeMembers=16
+If the game gets slow: GangCorners=1 and GangLifeMembers=9.
+
+LOG LINES TO LOOK FOR
+v0.10 loaded / Gang life - Cubans corner, party, 4 of 5 members
+Standoff over - shots fired / Fight duration=... after ... of build-up
+
+For a first install or an older version, back up your custom settings.
+Copy the ASI and INI from the matching folder beside the game EXE.
+Reapply any personal settings to the new INI.
+
+  Vice City     ViceCityWarZones.asi  ViceCityWarZones.ini
+  GTA III       GTAIIIWarZones.asi    GTAIIIWarZones.ini
+
+Keep Classic Ragdolls as it is. These plugins work independently with an
+existing ASI loader. Install one copy per game. Definitive Edition is
+unsupported. The loader and the games are separate.
+
+WHAT TO LOOK FOR
+Both games get gang corners, walking crews and gang cars in traffic. Some groups walk up and face off before firing.
+A drive-by and a separate backup car can now happen in the same fight.
+Two police officers can respond after 22 seconds of sustained fighting.
+
+VICE CITY   /   VERSION 0.8
+
+FIRST CHECK AFTER UPDATING
+Try loading a free-roam save near an owned Malibu Club. Walk in, head
+toward the bar, then turn back toward the doors. There is no activation
+key. Guards and guests can appear during the black entry fade or when
+their spot is out of sight. Crowds can still block a position.
+
+The plugin briefly reserves missing Vercetti models, weapons, the
+Kaufman cab and the two Forelli outfits. These requests run in the
+background. If either airport model is unavailable after 3.2 seconds,
+the fight planner can select another matchup.
+
+HOME AT THE VERCETTI ESTATE
+Load a free-roam save after taking the mansion. Approach the front
+court, enter the main hall and look along the sides of the room and
+upstairs. Check the rear garden on your way out. No activation key.
+
+The estate has room for two guards and two patrolling crew members,
+plus three off-duty pairs. They can play chess or cards, share a
+pizza and sit on a bench at the same time. The game table starts with
+chess in the hall and cards outside. After about a minute, look away
+and back to give the pair a chance to switch games. Nearby crew can
+look up when Tommy walks past. Only the loaded area is populated.
+
+QuietEstate=1 pauses new automatic wars at home. K and M work outdoors.
+Use QuietEstate=0 to restore the regular schedule. A fight you bring
+home can still interrupt the crew. The interior has no scripted wars.
+
+MansionPairs=3   Three seated pairs at the same time
+MansionPairs=2   Two pairs: cards or chess, pizza, or the couch
+MansionPairs=1   One pair
+MansionPairs=0   Guards and walking patrol only
+MansionLife=0     Return to the previous exterior property behavior
+
+For lower FPS cost, try MansionPairs=1. FootPatrols=0 turns off the
+walking patrols everywhere. For a placement test use PropertyGuards=2
+and look around once, then check the log for lines starting with
+"Mansion -". The ownership override does not unlock story doors.
+
+OTHER VICE CITY CREWS
+Forelli crews wait for both airport models, sgoona and sgoonb. If the
+game cannot provide both, another gang matchup can start. No fallback
+to the civilian suits. Set ForelliSkins=0 to disable the faction.
+
+Tommy's crew uses both regular Vercetti gang models, 95 and 96. Guards
+can take separate posts and walk in when you are facing the entrance.
+They can engage hostile War Zones fighters close to their posts. The
+game's own club bouncers and security guards remain in place.
+
+PLACES TO VISIT
+  Malibu Club      Check inside by the bar for drinks and by the doors
+                   for guards. The exterior has separate posts.
+  Cherry Popper    Look beside the factory entrance for ice cream cones.
+  Kaufman Cabs     Look for a clipboard and coffee outside the depot.
+                   A two-man Kaufman cab can approach on a nearby road.
+  InterGlobal Films and Boatyard                     Card games
+  Sunshine Autos, Print Works and Ocean View Hotel   Coffee
+  Pole Position    Drinks outside
+  Safehouses       Watch the entrance for guards and conversations
+
+The seven purchasable homes are 3321 Vice Point, Links View, El Swanko
+Casa, 1102 Washington Street, Ocean Heights, Skumole Shack and Hyman
+Condo. Estate detection uses the map icon or ownership of a business.
+Ocean View Hotel is treated as a starting base.
+
+Only the nearest eligible property is managed at once. The mod checks
+ownership for all 15 purchasable sites. PropertyGuards=2 previews all
+locations before purchase. Set 0 to disable the property scenes.
+SafehouseGuards=0 leaves the eight businesses and estate active.
+
+Try walking toward the property or looking away for a few seconds.
+Placements require clear ground outside your view. A full street or
+a fight can delay them. Entering a property gives the staff about 25
+seconds before a new automatic war. K still requests an outdoor war.
+Automatic=0 gives you a quieter test while keeping street life active.
+
+Drinks and snacks use temporary arm poses with decorative 3D props.
+The games, food and cab shift are ambient scenes. There is no purchase,
+taxi fare, card-game prompt or custom finger animation. Set Refreshments=0
+to skip the hand animation hook or CardTables=0 to turn off the games.
+A replacement skin with different bones may suppress the hand props.
+The mansion and Malibu have interior activity. Wars stay outside.
+
+TRY IT WITHOUT PRESSING ANYTHING
+Load a save outdoors in free roam. Walk past an intersection or drive
+slowly along a few blocks. After six seconds the mod normally looks for
+a nearby street. Listen to either side and behind you. You might come
+across a fight already in progress or see groups rushing into the street.
+Automatic fights have no message, marker or objective.
+
+If the area is too crowded, both entrances are visible, or no route is
+available, the mod can wait or search again. A search is not a promise of
+immediate gunfire. Fast driving can take you past the scene.
+
+SCALE
+Each gang plans 10 to 12 opening fighters. They arrive in groups. Up to
+four reserves per gang can fill losses. The default limit is 12 active
+foot fighters per gang, plus a possible two-person drive-by. Fewer may
+appear if the fight ends quickly, the game removes people, or the player
+moves on. A losing gang may also call for backup on foot or by car.
+
+A passing car uses scripted shots from the passenger window and game
+effects. No custom passenger aiming animation is included. The game still
+controls traffic, bystanders, damage and reactions. PoliceResponse=0
+disables only the extra pair. Your wanted level is never set by this mod.
+
+TIMING
+Only one fight runs at once. Normally the next automatic search is 18-34
+seconds after an automatic fight ends. It can start after 11.5 seconds if
+you move 135 world units from that scene. Staying within 36 units of the
+same block gives it 38 seconds of quiet. Manual fights leave the automatic
+timer running, with at least 7.5 seconds to clear the scene afterward.
+
+OPTIONAL CONTROLS
+  K or F6    Request a nearby fight
+  M          Request a fight with a drive-by attempt
+  L or F8    Turn the add-on off or on for this session
+
+Manual requests use the same hidden entrances. A blocked vehicle route
+can leave you with a foot fight. Turning the mod off relinquishes control.
+Native NPCs and traffic can still react. There are no new encounters during
+detected missions, cutscenes, replays or Vice City interiors.
+
+TUNING
+Edit the matching INI with the game closed. Restart to apply.
+  Lower FPS cost    LivePerCrew=6 and Reserves=2
+  16 vs 16 ceiling  MinCrew=16, MaxCrew=16 and LivePerCrew=16
+  Foot fights only  DriveByChance=0, BackupCarChance=0 and DriveByKey=0
+  Manual wars       Automatic=0
+  Wars only         StreetLife=0
+  No gang traffic   PatrolCars=0, plus the foot fights settings above
+  Conversations     CardTables=0
+  No added police   PoliceResponse=0
+  No reserves       Reserves=0 and BackupChance=0
+
+Higher caps increase load, especially with ragdolls and blood effects.
+The stock INI is the recommended starting point. NewBlockWar=0
+disables the early search for a new block.
+
+TROUBLESHOOTING
+Check the latest "v0.29 loaded" session in ViceCityWarZones.log or
+GTAIIIWarZones.log next to the plugin. The log shows whether a fight was
+automatic or manual, how many fighters entered and the peak by crew. Search
+for "Guard posted", "Street life", "Venue props drawn" and "Forelli".
+"Forelli models ready" means both outfit models finished loading.
+"Forelli - verified airport crew" means a Forelli fight started.
+"Forelli timeout" shows the slot, state, flags and renderable status.
+"Venue props drawn" logs a posed hand and a successful prop submission.
+Check for "drinks, area=17" inside the Malibu. "Mansion mesh submitted"
+and "Mansion hand pose" distinguish furniture from reaching gestures.
+A render submission cannot tell whether the camera saw the prop.
+The log needs a writable folder. Keep it with the location of any issue.
+
+To uninstall, close the game and remove the matching WarZones ASI, INI
+and optional log. Keep other mods in place.
+
+The two builds were checked in simulations. Actual game behavior, frame
+rate and compatibility with other plugins still need live testing.
+MinHook's license is included in MinHook-LICENSE.txt.
