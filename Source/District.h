@@ -47,9 +47,10 @@ inline Crew nativeCrew(int area,bool estate) {
         case 2: return districts[6];                   // Bikers
         case 3: return districts[3];                   // Haitians
         case 4: return districts[5];          // Cubans
-        default: return diaz;
+        default: return mob==Mob::Away?diaz:forelli;    // Viceport
     }
 }
+constexpr int port=5;
 #else
 // v0.25: the borders of GTA III's own zones (gta3.zon), and in each the gang its
 // script (main.scm, 0x015C) lets walk there. Everywhere else the script has none,
@@ -105,6 +106,7 @@ struct Holdings {
         // Tommy's own island stays his. Without his gang nobody holds for him.
         if(area==0 || calm(area)) return home;
         if(owner[area]==13 && !estate) return home;
+        if(owner[area]==10 && mob!=Mob::Away) return home;      // a dead man holds nothing
 #else
         if(calm(area)) return home;
 #endif
@@ -127,10 +129,23 @@ struct Holdings {
     bool settle(int area,int winner,bool estate) {
         if(area<0 || area>=areaCount || calm(area)) return false;
         if(crew(area,estate).pedType==winner) { losses[area]=0; return false; }
+#ifndef WZ_III
+        if(winner==10 && mob!=Mob::Away) return false;
+        // The last Forellis win nothing any more, and finishing them is up to Tommy.
+        if(mob==Mob::Beaten && (winner==11 || (area==port && winner!=13 && crew(area,estate).pedType==11))) return false;
+#endif
         if(++losses[area]<2) return false;
         return take(area,winner,estate);
     }
 };
+#ifndef WZ_III
+// Sonny is dead and his men have no street left: that was the end of them.
+inline bool mobGone(const Holdings& h,bool estate) {
+    if(mob!=Mob::Beaten) return false;
+    for(int a=0;a<areaCount;++a) if(h.crew(a,estate).pedType==11) return false;
+    return true;
+}
+#endif
 // What changed and when, by the game's own clock, which is part of every save.
 // Loading a game gives the blocks as they were at that moment: what was won
 // after the save has not happened there. Something new after loading an older

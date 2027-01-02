@@ -85,8 +85,12 @@ struct GangLife {
         if(c.pedType==13) skins[0]=skins[1]=c.skin+(ninesLeft()?variant>>8&1:0);   // the Nines are gone after "Rumble"
 #else
         if(c.pedType==11 && !w.outfits(skins,ask)) return false;
+        const int bar=c.pedType==13?w.barGuy(rng.roll(2),ask):0;
 #endif
         const bool gun=wantModel(w,w.weaponModel(pistol),ask);
+#ifndef WZ_III
+        if(gun && bar && (variant&255)%3==2) { out={c.pedType,bar,pistol}; return true; }    // every third man
+#endif
         const bool ready[2]={wantModel(w,skins[0],ask),wantModel(w,skins[1],ask)};
         if(!gun || (!ready[0] && !ready[1])) return false;
         variant&=1;
@@ -227,6 +231,9 @@ struct GangLife {
         if(!out.crew.pedType) return false;             // a district without gangs
         if(areaAt(out.p)==hills && h%100>=34) return false;
         out.size=4+int((h>>5)%3);
+#ifndef WZ_III
+        if(out.crew.pedType==11 && mob==Mob::Beaten) { if(h%100>=20) return false; out.size=3; }    // what is left of them
+#endif
         out.seed=h;
         return true;
     }
@@ -405,11 +412,9 @@ struct GangLife {
             w.face(m.a,player);
             idle(m.a);
             w.acknowledge(m.a);
-#ifdef WZ_III
             // A friend gets a raised hand, everybody else a word.
             if(feeling(c.crew.pedType,skinOf(c))>=Feel::Liked) w.wave(m.a);
             else
-#endif
             w.taunt(m.a,1700+rng.roll(1200));
             m.next=clockMs+3600;
             return;
@@ -453,7 +458,11 @@ struct GangLife {
     // One of theirs was shot in this district. Whoever hangs out near draws.
     void alert(Native& w,int area,int type,int skin=0) {
         (void)skin;
+#ifdef WZ_III
         if(!watchful) return;
+#else
+        if(!watchful && !(manager.cfg.respect && manager.cfg.warnings)) return;
+#endif
         for(auto& c:corners) {
             if(!c.active || c.crew.pedType!=type || c.mood>2 || areaAt(c.center)!=area) continue;
 #ifdef WZ_III
@@ -546,11 +555,7 @@ struct GangLife {
             for(auto& m:c.m) if(m.a.id.ptr && w.live(m.a)) { rise(w,m); m.next=clockMs+150+rng.roll(1100); m.here=true; m.away=false; }
             wchar_t text[80]{}; int n=0;
             const auto put=[&](const char* s) { while(*s && n<78) text[n++]=wchar_t(static_cast<unsigned char>(*s++)); };
-#ifdef WZ_III
             put(nameOf(c));
-#else
-            put(c.crew.name);
-#endif
             put(" want you gone. Walk away or pay for it");
             notice(text);
             record("Gang life - rivals pulled their guns, warning the player");
@@ -558,10 +563,14 @@ struct GangLife {
         }
         return false;
     }
-#ifdef WZ_III
     // v0.28. What they think of the player. Red Jacks and Nines are asked apart.
+#ifdef WZ_III
     static int skinOf(const Corner& c) { return c.crew.skin+(c.crew.pedType==13 && ninesLeft()?int(c.seed>>9&1):0); }
     static const char* nameOf(const Corner& c) { return c.crew.pedType==13?(skinOf(c)==c.crew.skin?"Red Jacks":"Nines"):c.crew.name; }
+#else
+    static int skinOf(const Corner& c) { return c.crew.skin; }
+    static const char* nameOf(const Corner& c) { return c.crew.name; }
+#endif
     bool sees(Native& w,Vec player,const Actor& a,float r) {
         const Vec p=w.position(a);
         return square(p-player)<r*r && std::fabs(p.z-player.z)<5.f && w.visible(p+Vec{0,0,.6f},player+Vec{0,0,.6f});
@@ -572,6 +581,10 @@ struct GangLife {
         if(c.mood==2 || c.mood==3) return resent(w,player,c,onFoot);
         if(c.mood==4 || f==Feel::Respected) return standBy(w,c);
         if(f==Feel::Disliked) return resent(w,player,c,onFoot);
+#ifndef WZ_III
+        // Once he runs a gang himself, even those who do not mind him keep an eye on him.
+        if(f==Feel::Neutral && watchful) return resent(w,player,c,onFoot);
+#endif
         c.nerve=0; c.nerveAt=clockMs;
         c.mood=0;
         if(f!=Feel::Hated || !onFoot || !due(clockMs,c.look)) return false;
@@ -613,7 +626,6 @@ struct GangLife {
         if(clockMs-c.moodAt>4500u) { c.mood=0; calm(w,c); }
         return true;
     }
-#endif
 
     // ---- trouble ---------------------------------------------------------
     // The crew that lives here backs its own side. Everybody else clears off.
@@ -689,7 +701,8 @@ struct GangLife {
         }
         if(fight && reach<27.f*27.f && fight->stage==Stage::War) { close(w,c,45000); return; }
 #ifndef WZ_III
-        if(!fight && watchful && c.crew.pedType!=vercetti.pedType && resent(w,player,c,onFoot)) {
+        if(!fight && c.crew.pedType!=vercetti.pedType &&
+           (manager.cfg.respect && sideOf(c.crew.pedType,c.crew.skin)>=0?reacts(w,player,c):watchful && resent(w,player,c,onFoot))) {
             if(!c.present()) close(w,c,75000);
             return;
         }
@@ -830,7 +843,6 @@ struct GangLife {
         if(away2>84.f*84.f || (clockMs-g.born>150000u && unseen(w,player,p)) ||
            (fight && square(fight->center-p)<32.f*32.f)) { close(w,g); return; }
         if(!w.canAct(g.m[lead].a)) return;
-#ifdef WZ_III
         if(!fight && onFoot && due(clockMs,g.look)) {
             g.look=clockMs+300;
             if(feeling(g.m[lead].a.spec.type,g.m[lead].a.spec.model)==Feel::Hated && sees(w,player,g.m[lead].a,22.f)) {
@@ -841,7 +853,6 @@ struct GangLife {
                 return;
             }
         }
-#endif
         bool dancing=false;
         for(const auto& m:g.m) dancing|=party.holds(m.a.id.ptr);
         if(dancing) { g.held=true; g.born=std::max(g.born,clockMs-60000u); return; }

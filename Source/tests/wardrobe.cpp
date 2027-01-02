@@ -35,7 +35,7 @@ template<class T> T read(Word loc) {
 }
 void record(const char*) {}
 bool find(void*,const char* name,unsigned*,unsigned* n) {
-    assert(!std::strcmp(name,"sgoona") || !std::strcmp(name,"sgoonb"));
+    assert(!std::strcmp(name,"sgoona") || !std::strcmp(name,"sgoonb") || !std::strcmp(name,"dgoona") || !std::strcmp(name,"dgoonc"));
     *n=2048;
     return !missing;
 }
@@ -56,7 +56,7 @@ template<class T> T at(Word where) {
 struct Native {
     Status inspect(int slot) const { assert(slot>=109 && slot<130);return models[slot].state; }
     void request(int slot,int flags) const {
-        assert(flags==20 && identity(slot)==1);
+        assert(flags==20 && (identity(slot)==1 || identity(slot)==3));
         models[slot].state={2,flags,false};
         ++requeues;
     }
@@ -106,7 +106,25 @@ int main() {
     sceneLoads.collect(w,clockMs,batch,false);
     assert(released[right]==1 && !released[left] && !released[120]);
     sceneLoads.collect(w,clockMs,batch,true);
-    assert(!sceneLoads.searched && sceneLoads.cached[0]==-1);
+    assert(!sceneLoads.searched[0] && sceneLoads.cached[0]==-1);
+    // v0.33: the two men from Bar Brawl, next to the Forellis, one at a time.
+    clockMs+=5000; for(int i=109;i<123;++i) if(i!=121 && i!=120 && i!=119) models[i]=Info{};
+    models[120].state.flags=4;
+    assert(w.barGuy(0,false)==0 && w.barGuy(1,true)==0);
+    assert(!w.outfits(out,true));
+    int all[4]; for(int i=0;i<4;++i) { all[i]=sceneLoads.cached[i]; assert(all[i]>0 && Native::identity(all[i])==i); for(int k=0;k<i;++k) assert(all[k]!=all[i]); }
+    models[all[3]].state={1,4,true};
+    assert(w.barGuy(0,false)==all[3] && w.barGuy(1,false)==all[3]);                 // whoever is there
+    models[all[2]].state={1,4,true};
+    assert(w.barGuy(0,false)==all[2] && w.barGuy(1,false)==all[3] && !w.outfits(out,false));
+    assert(w.bound({13,all[2],pistol}) && w.bound({13,95,pistol}) && !w.bound({11,all[2],pistol}) && !w.bound({13,all[0],pistol}) && !w.bound({7,all[3],pistol}));
+    assert(Native::vercettiSkin(95) && Native::vercettiSkin(all[2]) && !Native::vercettiSkin(all[0]) && !Native::vercettiSkin(94) && !Native::vercettiSkin(119));
+    std::strcpy(models[all[2]].name,"igdiaz");                                       // a mission took the place
+    assert(w.barGuy(0,false)==all[3] && !w.bound({13,all[2],pistol}));
+    manager.cfg.barCrew=false; assert(!w.barGuy(1,true)); manager.cfg.barCrew=true;
+    clockMs+=SceneLoads::lifetime; sceneLoads.collect(w,clockMs,ModelBatch{},true);
+    for(int i:{all[0],all[1],all[3]}) assert(!(models[i].state.flags&4));
+    for(int c:sceneLoads.cached) assert(c==-1);
     manager.cfg.goons=false;
     Random rng{124};
     for(int i=0;i<100;i++) {

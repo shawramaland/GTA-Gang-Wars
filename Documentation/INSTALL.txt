@@ -1,4 +1,4 @@
-CLASSIC WAR ZONES   /   v0.29 experimental
+CLASSIC WAR ZONES   /   v0.33 experimental
 GTA III and Vice City   /   Original Windows PC 1.0 English, 32-bit
 
 UPGRADE
@@ -6,6 +6,50 @@ Close the game. Move your old War Zones ASI out of the game folder and copy
 in the new ASI for that game. Copy the new INI too if you want to change the
 new settings. An old INI still works: its short war timers are ignored.
 This version has not been run in the games yet. keep your old ASI.
+
+NEW IN v0.33
+Vice City: Sonny Forelli's men have territory, and it follows the story.
+Until Rub Out               Viceport belongs to Diaz, as before
+After Rub Out               the Forellis move in. Crews on the corners and in the
+                            container yard. Cold: they tell you to go
+After Cap the Collector     open enemies, they shoot on sight
+After Keep Your Friends     Sonny is dead. What is left of them stays: smaller
+Close                       crews and half the men in a war for the block. Only
+                            you can finish them. Take Viceport and they are gone
+If Viceport is already yours, it stays yours.
+They have a respect meter of their own. Security guards do not count as Forellis.
+Two new men in Tommy's crew: the pair he takes along in Bar Brawl. About one in
+three, at the mansion, at your businesses, on your blocks, in wars, and you can
+take them along with G. If the game has no room for them you see the usual men.
+New in the INI: BarBrawlCrew=1. ForelliSkins=0 leaves Viceport with Diaz.
+An old INI works too. GTA III: nothing changed.
+Not played yet, keep v0.31 as a backup.
+
+NEW IN v0.32
+Vice City: respect, as in GTA III, and it follows Vice City's own story.
+Cubans     warm up with Umberto Robina. Bombs Away! and Dirty Lickin's cost a bit
+Haitians   warm up with Auntie Poulet. Enemies after Trojan Voodoo
+Diaz       warms up from Guardian Angels on. Cold after Death Row, and his men
+           are enemies after Rub Out
+Bikers     warm up with Mitch Baker
+Sharks     no missions, so that one is up to you. They mind Phnom Penh '86
+Kill a gang's men or burn what stands at their working place and they like you
+less, and their enemies like you more. They forget slowly. Kills in missions and
+rampages do not count, and in a war for a block they count for much less.
+Hated      shot at on sight, and they send men after you
+Disliked   they tell you to go, then draw, then shoot
+Neutral    as before. Once you own the mansion they keep an eye on you
+Liked      they raise a hand and let you look around where they work
+Respected  a crew near by steps in when another gang attacks you
+A gang that still has missions for you never gets to "hated", whatever you do,
+so nobody stands between you and the next mission.
+The meters sit above the radar, pink names and the colours of the game's own
+screen, and come up when you enter a gang's streets or something changes.
+Your saves are not touched: it is kept in ViceCityWarZones.rsp.
+Both games: burning or stealing a gang's vehicle now always counts. Before, the
+mod could miss it.
+The same INI keys as in GTA III: Respect, RespectMeters, GangHits.
+Not played yet, keep v0.31 as a backup.
 
 NEW IN v0.29
 GTA III: the respect meters look like the game now: its own font and colours,

@@ -49,7 +49,7 @@ struct Settings {
     bool messages=true, manualPump=true;
     bool varied=true, tactics=true;
     bool streetLife=true, foot=true, cruising=true, social=true, cards=true;
-    bool goons=true, standoffs=true, police=true;
+    bool goons=true, barCrew=true, standoffs=true, police=true;
     bool refreshments=true, cabs=true, homes=true;
     bool mansionLife=true,peacefulEstate=true;
     int mansionGroups=2;
@@ -100,6 +100,10 @@ constexpr Rivalry pairs[]={
 };
 constexpr int pistol=2, uzi=3, rifle=5;
 #else
+// v0.33. Where the story is with Sonny Forelli. His men move into Viceport when
+// Diaz is dead, and what is left of them stays there when Sonny is.
+enum class Mob { Away, Moved, Beaten };
+inline Mob mob=Mob::Away;
 constexpr Crew diaz{"Diaz",10,89}, forelli{"Forelli",11,0}, vercetti{"Vercetti",13,95};
 constexpr Rivalry pairs[]={
     {{"Cubans",7,83},{"Haitians",8,85}},

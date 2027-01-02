@@ -266,6 +266,9 @@ struct Residents {
                 ready=wantModel(w,w.weaponModel(uzi),ask,true) && ready;
             }
             if(!ready) { next[role]=clockMs+440; return false; }
+            // Two in three pairs have one of the men from Bar Brawl: one man in three.
+            const int bar=w.barGuy(rng.roll(2),true);
+            if(bar && rng.roll(3)<2) (rng.roll(2)?left:right).model=bar;
             if(rng.roll(2)) std::swap(left,right);
             bool ok=role==3?patrol(w,site,player,turn,left,right):
                 settle(w,site,player,role,turn,left,right,rng);

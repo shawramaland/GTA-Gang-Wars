@@ -11,10 +11,10 @@ struct SceneLoads {
         int id=0, costume=-1;
         Time sent=0;
     };
-    Hold held[7]{}; // two Vercetti peds, two guns, one cab and two airport peds
-    int cached[2]={-1,-1};
-    Time previous=0;
-    bool searched=false, announced=false;
+    Hold held[10]{}; // two Vercetti peds, two guns, one cab, two airport peds and the two from Bar Brawl
+    int cached[4]={-1,-1,-1,-1};           // sgoona, sgoonb, dgoona, dgoonc
+    Time previous[2]{};
+    bool searched[2]{}, announced[2]{};
     int reports=0;
     static constexpr Time lifetime=6500;
     Hold* find(int id) {
@@ -55,8 +55,8 @@ struct SceneLoads {
             h={};
         }
         if(stop) {
-            cached[0]=cached[1]=-1;
-            searched=announced=false;
+            for(int& c:cached) c=-1;
+            for(int i=0;i<2;++i) searched[i]=announced[i]=false;
         }
     }
 };

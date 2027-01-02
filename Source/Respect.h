@@ -2,21 +2,24 @@
 // v0.28, GTA III. Respect, after GTA 2, but told by the story: the missions that
 // are done decide how a gang feels about the player and how far that can move.
 // What he does on the street only moves it inside those limits.
+// v0.32: Vice City as well, with the missions of its own main.scm.
 #include "District.h"
 namespace wz {
+enum class Feel { Hated, Disliked, Neutral, Liked, Respected };
+constexpr Feel feelAt(int v) {
+    return v<=-60?Feel::Hated:v<=-20?Feel::Disliked:v<25?Feel::Neutral:v<60?Feel::Liked:Feel::Respected;
+}
+struct Standing { int base=0,lo=-100,hi=20; bool foe=false; };
 #ifdef WZ_III
 // One for each gang of the game, and the Hoods in the two halves D-Ice talks about.
 enum Side { Mafia, Triads, Diablos, Yakuza, Yardies, Cartel, Jacks, Nines, sideCount };
+constexpr int oldSides=sideCount;
 constexpr const char* sideNames[sideCount]={"Mafia","Triads","Diablos","Yakuza","Yardies","Cartel","Red Jacks","Nines"};
 constexpr int ninesSkin=23;
 constexpr int sideOf(int type,int skin) {
     return type<7 || type>13?-1:type==13 && skin==ninesSkin?int(Nines):type-7;
 }
 constexpr Crew sideCrew(int s) { return s==Nines?Crew{"Nines",13,ninesSkin}:Crew{sideNames[s],7+s,10+2*s}; }
-enum class Feel { Hated, Disliked, Neutral, Liked, Respected };
-constexpr Feel feelAt(int v) {
-    return v<=-60?Feel::Hated:v<=-20?Feel::Disliked:v<25?Feel::Neutral:v<60?Feel::Liked:Feel::Respected;
-}
 // Where main.scm keeps "this mission has been passed": the offset of the global,
 // and what that mission means to whom. Only read, never written.
 struct Step { std::uint16_t flag; signed char side,change; };
@@ -38,7 +41,6 @@ constexpr Step story[]={
     {1436,Nines,-35},{1440,Nines,-20},{1444,Nines,-15}
 };
 constexpr std::uint16_t lastRequests=1084,sayonara=1264,uziRider=1360,kingdomCome=1368,rumble=1452,pickUp=1048,trialByFire=1120;
-struct Standing { int base=0,lo=-100,hi=20; bool foe=false; };
 // `passed` answers for a flag, `hunted` for the game's own order to that gang to
 // attack the player on sight. That order is always the last word.
 template<class Passed,class Hunted>
@@ -70,6 +72,55 @@ constexpr int bond(int a,int b) {
     if(a==Cartel) return b==Jacks?1:b==Nines?-1:0;
     return a==Jacks && b==Nines?2:0;
 }
+#else
+// Tommy's own men are not asked. The Forellis came with v0.33, at the end: older files have five.
+enum Side { Cubans, Haitians, Sharks, DiazMen, Bikers, Forellis, sideCount };
+constexpr int oldSides=5;
+constexpr const char* sideNames[sideCount]={"Cubans","Haitians","Sharks","Diaz","Bikers","Forellis"};
+constexpr int sideOf(int type,int) { return type>=7 && type<=10?type-7:type==12?int(Bikers):type==11?int(Forellis):-1; }
+constexpr int sideType(int s) { return s==Bikers?12:s==Forellis?11:7+s; }
+constexpr Crew sideCrew(int s) { return s==Bikers?Crew{"Bikers",12,93}:s==Forellis?forelli:Crew{sideNames[s],7+s,83+2*s}; }
+struct Step { std::uint16_t flag; signed char side,change; };
+constexpr Step story[]={
+    {924,DiazMen,15},{940,DiazMen,10},{944,DiazMen,12},{948,DiazMen,10},{952,DiazMen,12},   // Guardian Angels, then Diaz himself
+    {968,DiazMen,-94},                                          // Death Row: Lance tried to kill him and Tommy got Lance out
+    {944,Sharks,-24},                                           // Phnom Penh '86, on Prawn Island
+    {1116,Cubans,16},{1120,Cubans,18},{1124,Cubans,18},{1128,Cubans,30},                    // Umberto Robina
+    {1140,Cubans,-8},{1144,Cubans,-8},                          // what he did to them for Auntie Poulet
+    {1120,Haitians,-8},{1136,Haitians,14},{1140,Haitians,16},{1144,Haitians,16},            // Cannon Fodder, and her own three
+    {1100,Bikers,16},{1104,Bikers,18},{1108,Bikers,30},         // Mitch Baker
+    {956,Forellis,-30},{1076,Forellis,-60}                      // Diaz is dead and Sonny still has no money, then he comes to get it
+};
+constexpr std::uint16_t rubOut=956,deathRow=968,trojanVoodoo=1128,capCollector=1076,keepFriends=1080;
+template<class Passed,class Hunted>
+Standing standing(int side,Passed&& passed,Hunted&& hunted) {
+    Standing s{};
+    bool known=false;
+    for(const auto& t:story) if(t.side==side && passed(t.flag)) { s.base+=t.change; known|=t.change>0; }
+    s.base=std::clamp(s.base,-100,90);
+    // The script sets these two on him and never calls them off again.
+    s.foe=hunted(side) || (side==DiazMen && passed(rubOut)) || (side==Haitians && passed(trojanVoodoo)) || (side==Forellis && passed(capCollector));
+    if(s.foe) return {-100,-100,-100,true};
+    // Nobody makes friends ahead of the story. The Sharks have none, so that one is open.
+    s.hi=std::min(100,s.base+(side==Sharks?45:side==Forellis?10:known?35:20));
+    // Whoever still has work for him holds his men back, whatever he did to them:
+    // he has to get to the door to take the next mission.
+    const bool waiting=(side==Cubans && !passed(trojanVoodoo)) || (side==Haitians && !passed(trojanVoodoo)) ||
+        (side==DiazMen && !passed(rubOut)) || (side==Bikers && !passed(1108)) || (side==Forellis && !passed(capCollector));
+    if(waiting) s.lo=-45;
+    s.base=std::max(s.base,s.lo);
+    return s;
+}
+// Who is who in Vice City. 2 at war, 1 rivals.
+constexpr int bond(int a,int b) {
+    if(a>b) { const int t=a; a=b; b=t; }
+    if(a==Cubans) return b==Haitians?2:b==DiazMen || b==Sharks?1:0;
+    if(a==Haitians) return b==Bikers?1:0;
+    if(a==Sharks) return b==Bikers?2:b==DiazMen || b==Forellis?1:0;
+    if(a==DiazMen) return b==Forellis?2:0;
+    return 0;
+}
+#endif
 struct Deeds {
     float street[sideCount]{};                      // his own doing, on top of the story
     // One of theirs killed, or one of their vehicles burnt.
@@ -128,8 +179,15 @@ struct Memory {
         if(std::strncmp(text,head,sizeof(head)-1)) return false;
         const char* p=std::strchr(text,'\n');
         while(p && *++p && n<most) {
-            unsigned long t=0; int v[sideCount]{};
-            if(std::sscanf(p,"%lu %d %d %d %d %d %d %d %d",&t,v,v+1,v+2,v+3,v+4,v+5,v+6,v+7)==1+sideCount && (!n || Time(t)>=list[n-1].at)) {
+            unsigned long t=0; int v[sideCount]{},used=0;
+            bool whole=std::sscanf(p,"%lu%n",&t,&used)==1;
+            // Spaces only: the next number has to be on the same line.
+            for(int s=0,at_=used;s<sideCount && whole;++s) {
+                while(p[at_]==' ') ++at_;
+                if(s>=oldSides && (p[at_]=='\r' || p[at_]=='\n' || !p[at_])) break;
+                used=0; whole=std::sscanf(p+at_,"%d%n",v+s,&used)==1; at_+=used;
+            }
+            if(whole && (!n || Time(t)>=list[n-1].at)) {
                 list[n].at=Time(t);
                 for(int s=0;s<sideCount;++s) list[n].v[s]=short(std::clamp(v[s],-200,200));
                 ++n;
@@ -140,16 +198,21 @@ struct Memory {
     }
 };
 // The gangs whose streets are close, nearest first. At most three.
-inline int around(Vec p,const Holdings& h,bool ninesGone,int* out,float reach=170.f) {
+inline int around(Vec p,const Holdings& h,bool ninesGone,int* out,float reach=170.f,bool estate=false) {
     float d[sideCount]; for(float& x:d) x=1e9f;
     for(int i=0;i<areaCount;++i) {
-        const int t=h.crew(i,false).pedType;
+        const int t=h.crew(i,estate).pedType;
         if(!t) continue;
         const Zone& z=zones[i];
         const float dx=std::max({z.x0-p.x,p.x-z.x1,0.f}),dy=std::max({z.y0-p.y,p.y-z.y1,0.f}),q=std::sqrt(dx*dx+dy*dy);
-        const int s=t-7;
+        const int s=sideOf(t,0);
+        if(s<0) continue;                                // his own streets
         d[s]=std::min(d[s],q);
+#ifdef WZ_III
         if(s==Jacks && !ninesGone) d[Nines]=std::min(d[Nines],q+.5f);
+#else
+        (void)ninesGone;
+#endif
     }
     int n=0;
     while(n<3) {
@@ -159,7 +222,4 @@ inline int around(Vec p,const Holdings& h,bool ninesGone,int* out,float reach=17
     }
     return n;
 }
-#else
-enum class Feel { Hated, Disliked, Neutral, Liked, Respected };
-#endif
 } // namespace wz

@@ -1,4 +1,4 @@
-// Classic War Zones v0.31 - 32-bit retail 1.0 English interfaces.
+// Classic War Zones v0.32 - 32-bit retail 1.0 English interfaces.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -160,6 +160,9 @@ void loadTurf() {
     CloseHandle(f);
     if(ok && got<sizeof(text)) { text[got]=0; if(!ledger.read(text)) record("Turf file of an older version - blocks start as in the story"); }
 }
+#ifndef WZ_III
+bool forellisWanted=true;           // the setting; cfg.goons also knows whether any are left
+#endif
 void configure(HMODULE self) {
     DWORD length=GetModuleFileNameW(self,ini,MAX_PATH);
     if(length<5 || length>=MAX_PATH) { *ini=0; return; }
@@ -200,7 +203,8 @@ void configure(HMODULE self) {
 #ifdef WZ_III
     c.goons=true;                                          // number 11 is the Yardies here, not the Forellis
 #else
-    c.goons=option(L"ForelliSkins",1,0,1)!=0;
+    c.goons=forellisWanted=option(L"ForelliSkins",1,0,1)!=0;
+    c.barCrew=option(L"BarBrawlCrew",1,0,1)!=0;
 #endif
     c.standoffs=option(L"Standoffs",1,0,1)!=0;
     c.police=option(L"PoliceResponse",1,0,1)!=0;
@@ -449,6 +453,24 @@ struct Native {
     #include "Wardrobe.inl"
     bool ready(Fight& b) const {
 #ifndef WZ_III
+        // Every third of Tommy's men is one of the two from Bar Brawl, if they are here
+        // in time. A lost slot sends everybody back to his usual clothes.
+        for(int t=0;t<2 && !b.raid;++t) if(b.actors[t*b.side()].spec.type==vercetti.pedType) {
+            if(batch.passes) {
+                bool lost=false;
+                for(int k=0;k<b.side();++k) { const Spec& s=b.actors[t*b.side()+k].spec; lost|=s.model>=109 && !(bound(s) && inspect(s.model).loaded()); }
+                if(!lost) continue;
+                batch.close(*this);
+                for(int k=0;k<b.side();++k) { Spec& s=b.actors[t*b.side()+k].spec; if(s.model>=109) s.model=vercetti.skin+(k&1); }
+            } else {
+                int two[2];
+                if(!outfits(two,true,2) && manager.cfg.barCrew && clockMs-b.since<900) return false;
+                for(int k=2;k<b.side();k+=3) {
+                    const int bar=two[(k/3)&1]>0?two[(k/3)&1]:two[~(k/3)&1];
+                    if(bar>0) b.actors[t*b.side()+k].spec.model=bar;
+                }
+            }
+        }
         bool hasMob=b.actors[0].spec.type==11 || b.actors[b.side()].spec.type==11;
         if(hasMob && batch.passes) {
             // A mission or skin plugin can recycle a special slot between
@@ -618,7 +640,7 @@ struct Native {
 #ifdef WZ_III
         auto p=at<void*(__cdecl*)(int,unsigned,const Vec&)>(g.add)(s.type,s.model,where);
 #else
-        if(s.type==forelli.pedType && !inspect(s.model).loaded()) return {};
+        if(s.model>=109 && !inspect(s.model).loaded()) return {};
         auto p=at<void*(__cdecl*)(int,unsigned,const Vec&,int)>(g.add)(s.type,s.model,where,0);
 #endif
         return {p,p?at<int(__cdecl*)(void*)>(g.getRef)(p):-1};
@@ -700,10 +722,8 @@ struct Native {
     // Cars standing still, to hide behind.
     int parked(Vec c,float r,Vec* out,int most) const;
     void heed(const Actor& a,bool on) const;
-#ifdef WZ_III
     bool assailant(int type,Actor& out) const;
     void wave(const Actor& a) const;
-#endif
     bool hostile(const Actor& a) const { return field<unsigned>(a.id.ptr,0x164)==g.kill; }
     void attack(const Actor& a,const Actor& b) const {
         if(a.spec.type!=b.spec.type && live(a) && live(b))
@@ -773,10 +793,8 @@ void Native::prime(const Actor& a,int aim,int grit) const {
 }
 // The stock talking gesture, both games.
 void Native::taunt(const Actor& a,int ms) const { runCommand(Command(0x0372).integer(a.id.ref).integer(19).integer(ms)); }
-#ifdef WZ_III
 // One arm up, the way they stop a taxi (state 16).
 void Native::wave(const Actor& a) const { runCommand(Command(0x0372).integer(a.id.ref).integer(16).integer(1400)); }
-#endif
 // Whether the game's gang AI may pick a fight by itself.
 void Native::heed(const Actor& a,bool on) const { runCommand(Command(0x0291).integer(a.id.ref).integer(on)); }
 void Native::hold(const Actor& a,bool on) const { runCommand(Command(0x0350).integer(a.id.ref).integer(on)); }
@@ -891,6 +909,7 @@ const Crew* provoked(Native& w,Vec pos,bool allowed) {
     const auto& c=manager.cfg;
     int totals[24]{};
     for(int i=0;i<23;++i) totals[i]=read<int>(0x94DB64+4*i);
+    totals[11]=mobTally.total;
     const bool estate=streetLife.estateOwned(w);
     const int area=areaAt(pos);
     host=holdings.crew(area,estate);        // on his own block it is still about the district around it
@@ -980,6 +999,14 @@ void settleTurf(Native& w,const Fight& b) {
     char line[150]; wchar_t text[96]{};
     const bool estate=streetLife.ownsEstate;
 #ifndef WZ_III
+    if(b.raid && b.hit) {
+        // Men they sent after him. The block was never at stake.
+        raidRest=clockMs+20000u;
+        killWatch.clear();
+        std::snprintf(line,sizeof(line),"Respect - their men are %s, %d came",b.won?"dead":"gone",b.sent[0]+b.reinforcements);
+        record(line);
+        return;
+    }
     if(b.raid) {
         const int area=areaAt(b.origin);
         raidRest=clockMs+(b.won?20000u:60000u);
@@ -990,7 +1017,10 @@ void settleTurf(Native& w,const Fight& b) {
             leavers.begin(area,b.host.pedType);
             heard[area]=vercetti.pedType;
             saveTurf();
-            Native::compose(text,96,areaNames[area]," is yours, and what they run there. Save to keep it");
+            if(b.host.pedType==11 && mobGone(holdings,estate)) {
+                Native::compose(text,96,areaNames[area]," is yours. That was the last of the Forellis. Save to keep it");
+                record("Turf - the Forellis are finished");
+            } else Native::compose(text,96,areaNames[area]," is yours, and what they run there. Save to keep it");
         } else if(healthy(w.player)) Native::compose(text,96,areaNames[area]," stays with ",crewThe(b.host.pedType));
         if(*text) notice(text);
         std::snprintf(line,sizeof(line),"Player war - %s after wave %d, %s, %d of %d men came, soldiers left=%d",
@@ -1020,6 +1050,23 @@ void settleTurf(Native& w,const Fight& b) {
     }
     saveTurf();
 }
+#ifndef WZ_III
+// Diaz until "Rub Out", then the Forellis, and after "Keep Your Friends Close"
+// whoever is left of them, until Tommy has taken their last street.
+void followMob() {
+    mobTally.look();
+    const auto flag=[](std::uint16_t f) { return read<int>(road.space+f); };
+    const int diazDead=flag(rubOut),sonnyDead=flag(keepFriends);
+    // Another main.scm may keep something else there.
+    const bool known=(diazDead==0 || diazDead==1) && (sonnyDead==0 || sonnyDead==1);
+    const Mob now=!forellisWanted || !known || !diazDead?Mob::Away:sonnyDead?Mob::Beaten:Mob::Moved;
+    if(now!=mob) {
+        mob=now;
+        if(mob!=Mob::Away) record(mob==Mob::Moved?"Turf - the Forellis hold Viceport now":"Turf - Sonny is dead, what is left of his men holds Viceport");
+    }
+    if(manager.state==State::Idle) manager.cfg.goons=forellisWanted && !mobGone(holdings,streetLife.ownsEstate);
+}
+#endif
 void gameTick(bool generate) {
     static bool wasRequest=false, wasToggle=false, wasAltRequest=false, wasAltToggle=false, first=true;
     static void* lastObjects=nullptr;
@@ -1100,7 +1147,7 @@ void gameTick(bool generate) {
         streetLife.reset();
 #ifndef WZ_III
         soldiers.reset();
-        killWatch=KillWatch{};
+        mob=Mob::Away; killWatch=KillWatch{};
         raidRest=watchNext=welcomeQuiet=0;
         alarm_=Alarm{};
         leavers=Leavers{};
@@ -1111,9 +1158,7 @@ void gameTick(bool generate) {
         support=reliefCar=Support{};
         manager.reset(clockMs);
         holdings=ledger.at(clockMs);                    // the blocks as they were in this save
-#ifdef WZ_III
         respect.begin();
-#endif
         {
             char line[200]; int m=std::snprintf(line,sizeof(line),"Turf - in this game:");
             for(int i=0;i<areaCount && m>0 && m<150;++i) if(holdings.owner[i]) m+=std::snprintf(line+m,sizeof(line)-m," %s=%s",areaNames[i],crewName(holdings.owner[i]));
@@ -1125,6 +1170,9 @@ void gameTick(bool generate) {
         previous=pos;
         heading=forward;
     }
+#ifndef WZ_III
+    followMob();
+#endif
     bool driving=field<Byte>(player,g.inCar)!=0;
     if(clockMs-sampled>=165) {
         Vec delta=pos-previous;
@@ -1167,9 +1215,21 @@ void gameTick(bool generate) {
     bool firstHand=social.exists && social.sitting && clockMs-social.born<22000 &&
         square(social.spot[0]-pos)<50*50;
     const Crew* raid=nullptr;
+    int posse=0;                                     // only these come, and the block is not at stake
     const int hostType=streetLife.venue>=0?vercettiType:turf(pos,streetLife.ownsEstate).pedType;
+    const auto alert=[](int side) {
+        const Actor me=Native{read<Pool*>(g.pool),at<void*(__cdecl*)()>(g.player)()}.hero();
+        Native w{read<Pool*>(g.pool),me.id.ptr};
+        const Crew c=sideCrew(side);
+        streetLife.gangs.alert(w,areaAt(field<Vec>(me.id.ptr,0x34)),c.pedType,c.pedType==13?c.skin:0);
+    };
+    // Burning or stealing what stands at their place is an insult as well.
+    const auto& place=streetLife.works;
+    const int burnt=place.torched?sideOf(place.crew.pedType,place.crew.skin):-1;
 #ifndef WZ_III
+    const Crew* hit=respect.tick(pos,allowed,burnt,alert,manager.state==State::Active && manager.fight.raid,streetLife.ownsEstate);
     raid=provoked(world,pos,allowed);
+    if(!raid && hit && !alarm_.on()) { raid=hit; posse=3; }
     if(manager.state==State::Active && manager.fight.raid) {
         Actor list[Soldiers::most]{}; int n=0;
         soldiers.list(list,n);
@@ -1177,21 +1237,15 @@ void gameTick(bool generate) {
     }
 #else
     {
-        // Burning or stealing what stands at their place is an insult as well.
-        const auto& place=streetLife.works;
-        const int burnt=place.torched?sideOf(place.crew.pedType,place.crew.skin):-1;
         streetLife.works.torched=false;
-        raid=respect.tick(pos,allowed,burnt,[](int side) {
-            const Actor me=Native{read<Pool*>(g.pool),at<void*(__cdecl*)()>(g.player)()}.hero();
-            Native w{read<Pool*>(g.pool),me.id.ptr};
-            streetLife.gangs.alert(w,areaAt(field<Vec>(me.id.ptr,0x34)),sideCrew(side).pedType,side>=Jacks?sideCrew(side).skin:0);
-        });
+        raid=respect.tick(pos,allowed,burnt,alert);
+        if(raid) posse=3;
         if(manager.state==State::Active && manager.fight.raid) manager.fight.guests(nullptr,0,world.hero());
     }
 #endif
     manager.tick(world,clockMs,{pos,driving?heading:forward,driving,allowed,request,toggle,carRequest,firstHand || party.now || streetLife.arrivalQuiet(pos),
         allowed && (calm(areaAt(pos)) || streetLife.nearBusiness(world,pos,c.businessPeace)),
-        hostType,raid,raid && g.kill==7?3:0});
+        hostType,raid,posse});
     if(manager.state==State::Active) {
         auto& b=manager.fight;
         if(before!=State::Active) support=reliefCar=Support{};
@@ -1315,15 +1369,13 @@ void install(HMODULE self) {
     }
 #endif
     loadTurf();
-#ifdef WZ_III
     if(manager.cfg.respect) {
         respect.load();
         if(manager.cfg.respectMeters && !hookHud()) record("Respect - no meters, something else draws the screen");
     }
-#endif
     auto& s=manager.cfg;
     char buf[240];
-    std::snprintf(buf,sizeof(buf),"%s v0.31 loaded. Enabled=%d automatic=%d size=%d-%d rifle=%d backup=%d transport=%d driveBy=%d tactics=%d request=%d/%d toggle=%d/%d carKey=%d",
+    std::snprintf(buf,sizeof(buf),"%s v0.33 loaded. Enabled=%d automatic=%d size=%d-%d rifle=%d backup=%d transport=%d driveBy=%d tactics=%d request=%d/%d toggle=%d/%d carKey=%d",
         name,int(s.enabled),int(s.automatic),s.varied?s.minimum:s.size,s.varied?s.maximum:s.size,
         s.rifles,s.reinforcements,s.rideChance,s.driveChance,int(s.tactics),s.requestKey,s.altRequest,s.toggleKey,s.altToggle,s.driveKey);
     record(buf);
@@ -1344,16 +1396,16 @@ void install(HMODULE self) {
     std::snprintf(buf,sizeof(buf),"Street life=%d foot=%d cars=%d hangouts=%d police=%d",
         int(s.streetLife),int(s.foot),int(s.cruising),int(s.social),int(s.police));
     record(buf);
+    std::snprintf(buf,sizeof(buf),"Respect=%d meters=%d hits=%d, moments on file=%d",int(s.respect),int(s.respectMeters),int(s.gangHits),respect.memory.n);
+    record(buf);
 #ifndef WZ_III
-    std::snprintf(buf,sizeof(buf),"Vice City - property guards=%d Forelli skins=%d card renderer=%d props=%d",
-        s.posts,int(s.goons),int(cardsHooked),int(snacksHooked));
+    std::snprintf(buf,sizeof(buf),"Vice City - property guards=%d Forelli skins=%d Bar Brawl crew=%d card renderer=%d props=%d",
+        s.posts,int(s.goons),int(s.barCrew),int(cardsHooked),int(snacksHooked));
     record(buf);
     std::snprintf(buf,sizeof(buf),"Mansion life=%d leisure pairs=%d quiet estate=%d furniture=%d",
         int(s.mansionLife),s.mansionGroups,int(s.peacefulEstate),int(furnitureHooked));
     record(buf);
 #else
-    std::snprintf(buf,sizeof(buf),"Respect=%d meters=%d hits=%d, moments on file=%d",int(s.respect),int(s.respectMeters),int(s.gangHits),respect.memory.n);
-    record(buf);
     std::snprintf(buf,sizeof(buf),"GTA III - gang operations=%d furniture=%d card tables=%d",
         int(s.rivalWork),int(furnitureHooked),int(cardsHooked));
     record(buf);
@@ -1362,13 +1414,11 @@ void install(HMODULE self) {
 } // namespace
 // For Classic Emotes: how a gang feels about the player, -2 hated to 2 respected.
 extern "C" __declspec(dllexport) int __cdecl GangMood(int type,int skin) {
-#ifdef WZ_III
     if(!manager.cfg.enabled || !manager.cfg.respect || !respect.ready || sideOf(type,skin)<0) return 0;
-    switch(feeling(type,skin)) { case Feel::Hated: return -2; case Feel::Disliked: return -1; case Feel::Neutral: return 0; case Feel::Liked: return 1; default: return 2; }
-#else
-    (void)type; (void)skin;
-    return 0;
+#ifndef WZ_III
+    if(type==11 && Native::identity(skin)!=0 && Native::identity(skin)!=1) return 0;      // a security guard
 #endif
+    switch(feeling(type,skin)) { case Feel::Hated: return -2; case Feel::Disliked: return -1; case Feel::Neutral: return 0; case Feel::Liked: return 1; default: return 2; }
 }
 // Tommy's men, the gangs on their corners, guards and workers: they may be
 // taken away from what they are doing, because it goes on afterwards.

@@ -18,7 +18,8 @@ struct ModelBatch {
         Time sent=0;
         Status status{};
     };
-    Entry items[7]{};  // two variants on each side plus up to three weapon models
+    static constexpr int room=10;
+    Entry items[room]{};  // two variants on each side, the two from Bar Brawl, up to three weapons
     int count=0;
     int gunId[3]{};
     Spec planned[capacity]{};
@@ -28,7 +29,7 @@ struct ModelBatch {
     bool include(int id) {
         if(id<1 || id>=4096) return false;
         for(int i=0;i<count;++i) if(items[i].id==id) return true;
-        if(count==7) return false;
+        if(count==room) return false;
         items[count++].id=id;
         return true;
     }

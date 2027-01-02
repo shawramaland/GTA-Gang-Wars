@@ -6,7 +6,12 @@ void planRaid(Random& rng,const Settings& cfg,Time time,const Crew& owners,int p
     { const Fight blank{}; *this=blank; }
     raid=true; host=owners;
     decisions.state=rng.next()|1u;
-    const int all=std::clamp(cfg.raidSize,6,maxOpening+maxReserves-1);
+#ifndef WZ_III
+    const bool remains=owners.pedType==11 && mob==Mob::Beaten;      // nobody pays them any more
+#else
+    const bool remains=false;
+#endif
+    const int all=std::clamp(remains?cfg.raidSize/2:cfg.raidSize,6,maxOpening+maxReserves-1);
     waveSize[0]=std::max(2,all*4/15);
     waveSize[1]=std::max(2,all*5/15);
     waveSize[2]=all-waveSize[0]-waveSize[1];
@@ -25,7 +30,7 @@ void planRaid(Random& rng,const Settings& cfg,Time time,const Crew& owners,int p
         int gun=pistol;
         if(w==0) gun=k==waveSize[0]-1?uzi:pistol;
         if(w==1) gun=k%2?uzi:pistol;
-        if(w==2) gun=cfg.rifles>0 && (k==1 || k==waveSize[2]-1)?rifle:uzi;
+        if(w==2) gun=!remains && cfg.rifles>0 && (k==1 || k==waveSize[2]-1)?rifle:uzi;
 #ifdef WZ_III
         const int skin=owners.pedType==13?owners.skin:owners.skin+((i+variant)&1);
 #else

@@ -82,5 +82,27 @@ int main() {
         for(int i=0;i<0x22;++i) if(i<0x17 || i>0x1F) assert(z[i]==was[i]);
     }
     std::uint16_t z[0x22]{}; handOver(z,6); for(auto v:z) assert(!v);
+#ifndef WZ_III
+    // v0.33: Viceport follows the story.
+    { Holdings v{}; mob=Mob::Away;
+      assert(areaAt({-950,-1398,11})==port && v.crew(port,true).pedType==10);
+      mob=Mob::Moved; assert(v.crew(port,true).pedType==11 && !mobGone(v,true));
+      for(int i=0;i<5;++i) assert(!v.settle(port,10,true) && !v.settle(2,10,true));                // Diaz is dead
+      { Holdings o{}; o.owner[2]=10; assert(o.crew(2,true).pedType==12); mob=Mob::Away; assert(o.crew(2,true).pedType==10); mob=Mob::Moved; }
+      assert(!v.settle(port,9,true) && v.settle(port,9,true) && v.crew(port,true).pedType==9);     // others may still take it
+      assert(!v.settle(port,11,true) && v.settle(port,11,true) && !v.owner[port]);                 // and they may take it back
+      mob=Mob::Beaten; for(int i=0;i<5;++i) assert(!v.settle(port,9,true) && !v.settle(4,11,true));  // the rest is for Tommy
+      assert(!mobGone(v,true) && v.take(port,13,true) && mobGone(v,true) && v.crew(port,true).pedType==13);
+      for(int i=0;i<5;++i) assert(!v.settle(port,11,true));
+      { Holdings o=v; o.owner[3]=11; assert(!mobGone(o,true)); }
+      // What he took before they came stays his.
+      Holdings mine{}; mob=Mob::Away; assert(mine.take(port,13,true)); mob=Mob::Moved; assert(mine.crew(port,true).pedType==13); mob=Mob::Beaten; assert(mine.crew(port,true).pedType==13);
+      Random r{77}; Settings c{}; Fight f{}; c.raidSize=15;
+      mob=Mob::Moved; f.planRaid(r,c,1000,forelli); const int full=f.waveSize[0]+f.waveSize[1]+f.waveSize[2];
+      mob=Mob::Beaten; f.planRaid(r,c,1000,forelli); const int rest=f.waveSize[0]+f.waveSize[1]+f.waveSize[2];
+      assert(full==15 && rest==7); for(int i=0;i<f.side();++i) assert(f.actors[i].spec.gun!=rifle && f.actors[i].spec.type==11);
+      f.planRaid(r,c,1000,{"Sharks",9,87}); assert(f.waveSize[0]+f.waveSize[1]+f.waveSize[2]==15);
+      mob=Mob::Away; }
+#endif
     std::puts("OK: turf changes hands, follows the save game, three kills start it, zone shares add up");
 }

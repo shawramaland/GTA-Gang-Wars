@@ -70,7 +70,7 @@ struct Soldiers {
             const Byte owner=field<Byte>(p,0x160);
             if(owner!=1 && !(owner==2 && Native::kept(p))) continue;        // a mission's man
             const int model=field<short>(p,0x5C);
-            if(model!=95 && model!=96) continue;
+            if(!Native::vercettiSkin(model)) continue;
             const Vec at_=field<Vec>(p,0x34),d=at_-player;
             const float far_=std::sqrt(square(d));
             if(far_>8.f || std::fabs(d.z)>2.2f) continue;

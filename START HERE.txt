@@ -1,4 +1,4 @@
-Gang Wars  |  Classic War Zones v0.31
+Gang Wars  |  Classic War Zones v0.33
 
 GTA III and Vice City  |  Classic English PC 1.0
 Requires a working 32-bit ASI loader. Neither game is included.
@@ -16,8 +16,7 @@ the game folder. For each game you want to use, follow these steps.
 
 See Documentation for the mod guide and controls.
 
-The original INSTALL.txt covers v0.29. The bundled plugins are v0.31.
-See README.md for the v0.31 changes.
+Documentation\INSTALL.txt starts with what is new in v0.33.
 
 This mod can be installed independently. Keep Source and Documentation
 outside the game directory. To remove the mod, remove only the files you

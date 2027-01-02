@@ -256,6 +256,9 @@ struct StreetLife {
             int skins[2]{};
             if(!w.outfits(skins,ask)) return false;
             l.model=skins[0]; r.model=skins[1];
+        } else if(c.pedType==13 && job!=Traffic) {
+            const int bar=w.barGuy(rng.roll(2),true);
+            if(bar && rng.roll(3)<2) (rng.roll(2)?l:r).model=bar;
         }
 #endif
         bool reserve=venue>=0;
@@ -697,7 +700,7 @@ struct StreetLife {
             // Joey's garage stands in Trenton, where nobody holds the streets.
             if(shop>=0) { staff=turf(placeOf(shop).front,false); if(!staff.pedType) staff=operationCrew(shop); }
 #else
-            if(shop>=0) { staff=turf(placeOf(shop).front,estateOwned(w)); if(!staff.pedType || staff.pedType==11) shop=-1; }
+            if(shop>=0) { staff=turf(placeOf(shop).front,estateOwned(w)); if(!staff.pedType || (staff.pedType==11 && !cfg.goons)) shop=-1; }
 #endif
         }
         works.tick(w,player,shop,fight,staff);

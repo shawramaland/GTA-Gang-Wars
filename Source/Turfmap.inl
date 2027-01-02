@@ -115,6 +115,7 @@ struct TurfMap {
     static int fought() {
         if(alarm_.on()) return alarm_.area;                     // they are on their way
         if(manager.state!=State::Active || manager.fight.stage==Stage::Aftermath) return -1;
+        if(manager.fight.raid && manager.fight.hit) return -1;  // a few men after him, not after the block
         return areaAt(manager.fight.raid?manager.fight.origin:manager.fight.center);
     }
     void draw() {

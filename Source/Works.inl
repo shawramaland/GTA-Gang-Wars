@@ -296,7 +296,6 @@ struct Works {
         paused=clockMs+60000;
         record(why);
     }
-#ifdef WZ_III
     // v0.28. Friends may look around. Others are told once, and enemies not at all.
     bool unwelcome(Native& w,Vec player) {
         const Feel f=feeling(crew.pedType,crew.skin);
@@ -330,7 +329,6 @@ struct Works {
         paused=clockMs+120000;
         return true;
     }
-#endif
     int working() const { int n=0; for(const auto& h:hands) n+=h.a.id.ptr!=nullptr; return n; }
     void leave(Native& w,int i) {
         auto& h=hands[i];
@@ -372,6 +370,15 @@ struct Works {
         int skin=crew.skin+(i&1),other=crew.skin+((i+1)&1);
 #ifdef WZ_III
         if(crew.pedType==13) skin=other=crew.skin;         // D-Ice's men: Red Jacks only
+#else
+        if(crew.pedType==11) {
+            int two[2];
+            if(!w.outfits(two,ask)) return false;
+            skin=two[i&1]; other=two[(i+1)&1];
+        } else if(crew.pedType==13) {
+            const int bar=w.barGuy(i/3,ask);
+            if(bar && i%3==2) skin=bar;
+        }
 #endif
         const bool gun=wantModel(w,w.weaponModel(pistol),ask,true),mine=wantModel(w,skin,ask,true),spare=wantModel(w,other,ask,true);
         if(!gun || (!mine && !spare) || !w.room(14)) return false;
@@ -663,9 +670,7 @@ struct Works {
             record("Business - crew attacked");
             return;
         }
-#ifdef WZ_III
-        if(!fight && cfg.respect && unwelcome(w,player)) return;
-#endif
+        if(!fight && cfg.respect && rival() && unwelcome(w,player)) return;
         for(int i=0;i<limit;i++) if(hands[i].a.id.ptr) {
             auto& h=hands[i];
             if(party.holds(h.a.id.ptr)) {

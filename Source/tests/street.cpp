@@ -70,10 +70,10 @@ template<class T> T at(Word) {
 Person tommy{};
 int notices=0;
 void notice(const wchar_t*) { ++notices; }
-#ifdef WZ_III
-Feel moods[sideCount]={Feel::Neutral,Feel::Neutral,Feel::Neutral,Feel::Neutral,Feel::Neutral,Feel::Neutral,Feel::Neutral,Feel::Neutral};
-Feel feeling(int type,int skin) { return moods[sideOf(type,skin)]; }
+struct Moods { Feel of[sideCount]; Moods() { for(auto& f:of) f=Feel::Neutral; } Feel& operator[](int i) { return of[i]; } Feel* begin() { return of; } Feel* end() { return of+sideCount; } } moods;
+Feel feeling(int type,int skin) { const int s=sideOf(type,skin); return s<0?Feel::Neutral:moods[s]; }
 bool ninesHere=true;
+#ifdef WZ_III
 bool ninesLeft() { return ninesHere; }
 #endif
 struct Native {
@@ -117,7 +117,9 @@ struct Native {
     bool fadeCoversRoom() const { return fading; }
     bool mansionBlip() { return false; }
     void assignArea(const Actor&,int area) { assert(area==0 || area==17 || area==2); }
-    bool outfits(int (&s)[2],bool) { s[0]=120;s[1]=121;return true; }
+    bool outfits(int (&s)[2],bool,int first=0) { s[0]=120-first;s[1]=121-first;return true; }
+    bool barHere=true;
+    int barGuy(int which,bool) { return barHere && !cold?118+(which&1):0; }
     bool node(Vec v,Vec& p,int kind=0) { p=v; if(!kind) p.y+=openRoad?30.f:4.f; return !blocked; }
     bool stand(Vec&) { return !blocked; }
     bool lane(Vec a,Vec b) { return !blocked && !behind(a) && !behind(b); }
@@ -558,11 +560,16 @@ void warningScenario(Native& w) {
     std::printf("warnings: %d corners warned, %d calmed down, %d fought\n",warned,calmed,fought);
 }
 #endif
-#ifdef WZ_III
 // v0.28: the same corner, five ways, depending on what the gang thinks of him.
 void respectScenario(Native& w) {
-    int greeted=0,left=0,warned=0,shot=0,helped=0,shown=0;
+    int greeted=0,left=0,warned=0,shot=0,helped=0,shown=0,sites=0;
+#ifdef WZ_III
     const Vec places[]={{1220,-250,9},{900,-690,9},{850,-180,9},{380,-1250,20},{450,-800,20},{-650,-150,20}};
+#else
+    // Before he runs a gang of his own: nobody minds him without a reason.
+    const Vec places[]={{-950,60,10},{-1000,-690,10},{-30,1000,10},{-600,900,10},{-950,-1300,10},{-1050,-450,10}};
+    for(auto& b:bought) b=false;
+#endif
     for(int k=0;k<30;k++) {
         manager=Director{}; manager.rng.state=901u+k*77u;
         streetLife.reset(); total=0; steps=true; w.enemy=-1; ninesHere=k%2;
@@ -581,10 +588,11 @@ void respectScenario(Native& w) {
         };
         run(700);
         Corner* c=nullptr;
-        for(auto& x:gangs.corners) if(x.active && x.full) c=&x;
+        for(auto& x:gangs.corners) if(x.active && x.full && x.crew.pedType!=vercetti.pedType) c=&x;
         if(!c) continue;
         ++shown;
         const int skin=GangLife::skinOf(*c),side=sideOf(c->crew.pedType,skin);
+        assert(side>=0);
         if(c->crew.pedType==13) for(auto& m:c->m) if(m.a.id.ptr) { assert(m.a.spec.model==skin); assert(ninesHere || skin==22); }
         const Feel f=Feel(k/6%5); moods[side]=f;
         const int before=notices,shots=attacks,hello=w.waves;
@@ -611,7 +619,7 @@ void respectScenario(Native& w) {
             } else assert(attacks==shots && c->mood==0);
         }
     }
-    assert(shown>=25 && greeted>=5 && left>=3 && warned>=3 && shot>=3 && helped>=3);
+    assert(shown>=24 && greeted>=5 && left>=3 && warned>=3 && shot>=3 && helped>=3);
     // A man shot: the others of his gang near by draw, whatever they thought before.
     // At the working places: friends look around, others are sent off, enemies are shot at.
     for(int k=0;k<operationCount;++k) for(Feel f:{Feel::Hated,Feel::Disliked,Feel::Neutral,Feel::Liked}) {
@@ -621,7 +629,13 @@ void respectScenario(Native& w) {
         workshop.made=0;
         for(auto& m:moods) m=Feel::Neutral;
         walls=true; wallAt=operations[k].front; wallOut=operations[k].out;
-        Vec player=operations[k].front+operations[k].out*70.f,forward=operations[k].out*-1.f;
+        #ifdef WZ_III
+        constexpr float off=70.f;
+#else
+        constexpr float off=40.f;                          // his places come up closer by in Vice City
+        blocksHeld=0; holdings=Holdings{};
+#endif
+        Vec player=operations[k].front+operations[k].out*off,forward=operations[k].out*-1.f;
         const auto run=[&](int polls) {
             for(int i=0;i<polls;i++,clockMs+=100) {
                 for(int j=0;j<total;j++) if(actors[j].objective==24) {
@@ -649,13 +663,14 @@ void respectScenario(Native& w) {
             for(int i=0;i<200;i++) { if(works.hands[one].a.id.ptr) player=w.position(works.hands[one].a)+operations[k].out*2.f; run(1); }
             assert(attacks==shots && notices==before && works.working()>=3);
         }
+        ++sites;
         walls=false;
     }
+    assert(sites>=12);
     for(auto& m:moods) m=Feel::Neutral;
     ninesHere=true; w.enemy=-1;
-    std::printf("respect: %d corners, %d shot on sight, %d warned, %d greeted, %d stepped in\n",shown,shot,warned,greeted,helped);
+    std::printf("respect: %d corners, %d shot on sight, %d warned, %d greeted, %d stepped in, %d visits to their places\n",shown,shot,warned,greeted,helped,sites);
 }
-#endif
 // v0.31: the dance mod keeps everybody for a while. Nobody gets an order, nobody
 // is sent home, and afterwards all of them go on.
 void partyScenario(Native& w) {
@@ -715,9 +730,26 @@ void partyScenario(Native& w) {
     std::printf("party: %d times, %d men stayed and went on\n",rounds,men);
 }
 // v0.23: every gang has a place of its own, run by whoever holds the district.
+// What the men of a crew may look like, with the special models of this test.
+bool wears(const Crew& c,int model) {
+#ifndef WZ_III
+    if(c.pedType==11) return model==120 || model==121;
+    if(c.pedType==13 && (model==118 || model==119)) return true;
+#endif
+    return model==c.skin || model==c.skin+1;
+}
 void operationScenario(Native& w) {
-    int reports=0;
-    for(int k=0;k<operationCount;++k) for(int owner=0;owner<2;++owner) {
+    int reports=0,his_[2]{};
+#ifdef WZ_III
+    constexpr int acts=1;
+#else
+    constexpr int acts=3;                                  // Diaz, the Forellis, what is left of them
+#endif
+    for(int act=0;act<acts;++act) for(int k=0;k<operationCount;++k) for(int owner=0;owner<2;++owner) {
+#ifndef WZ_III
+        if(act && areaAt(operations[k].front)!=port) continue;
+        mob=Mob(act);
+#endif
         manager=Director{}; manager.rng.state=77u+k; streetLife.reset(); total=0; steps=true;
         for(auto& l:layouts) blank(l);
         for(auto& b:bought) b=true;
@@ -753,9 +785,10 @@ void operationScenario(Native& w) {
         assert(calm(area) || type==nativeCrew(area,true).pedType);
 #else
         const int type=nativeCrew(area,true).pedType;
+        assert(area!=port || type==(act?11:10));
 #endif
         assert(works.site==site && works.working()>=5 && works.crew.pedType==(owner?taker:type));
-        for(auto& h:works.hands) if(h.a.id.ptr) assert(h.a.spec.type==works.crew.pedType && (h.a.spec.model==works.crew.skin || h.a.spec.model==works.crew.skin+1));
+        for(auto& h:works.hands) if(h.a.id.ptr) { assert(h.a.spec.type==works.crew.pedType && wears(works.crew,h.a.spec.model)); if(works.crew.pedType==13) ++his_[h.a.spec.model==118 || h.a.spec.model==119]; }
         for(auto& c:streetLife.gangs.corners) assert(!c.active || square(c.center-operations[k].front)>=41.f*41.f);
         int busy=0;
         for(auto& c:streetLife.gangs.corners) busy+=c.active;
@@ -789,6 +822,27 @@ void operationScenario(Native& w) {
         player=player+Vec{0,0,0}+operations[k].out*700.f; run(6); assert(!works.plan && !works.working());
     }
     holdings=Holdings{}; for(auto& b:bought) b=false;
+#ifndef WZ_III
+    mob=Mob::Away;
+    assert(his_[1]*2==his_[0]);                            // one in three
+    // The streets of Viceport, act by act.
+    int groups[3]{},biggest[3]{};
+    for(int act=0;act<3;++act) for(int spot=0;spot<40;++spot) {
+        mob=Mob(act);
+        manager=Director{}; manager.rng.state=991u+spot; streetLife.reset(); total=0; steps=false; blocksHeld=0;
+        const Vec here{-1150.f+float(spot%8)*105.f,-1720.f+float(spot/8)*150.f,10};
+        if(areaAt(here)!=port) continue;
+        for(int i=0;i<60;++i,clockMs+=250) { tommy.p=here; streetLife.tick(w,here,{0,1,0},true); }
+        for(auto& c:streetLife.gangs.corners) if(c.active && areaAt(c.center)==port && blockAt(c.center)<0) {
+            ++groups[act]; biggest[act]=std::max(biggest[act],c.wanted);
+            assert(c.crew.pedType==(act?11:10));
+            for(auto& m:c.m) if(m.a.id.ptr) assert(m.a.spec.type==c.crew.pedType && wears(c.crew,m.a.spec.model));
+        }
+    }
+    mob=Mob::Away; steps=true;
+    std::printf("Viceport: corners with Diaz %d, the Forellis %d, the last of them %d (at most %d men); %d of %d of Tommy's workers from Bar Brawl\n",groups[0],groups[1],groups[2],biggest[2],his_[1],his_[0]+his_[1]);
+    assert(groups[1]>=groups[0]*3/4 && groups[2]*5<groups[1]*4 && groups[2]>0 && biggest[2]==3 && biggest[1]>3);
+#endif
     std::printf("operations: %d gangs, %d set-ups, own men after a win, all at once when provoked\n",operationCount,reports);
 }
 int main() {
@@ -891,7 +945,7 @@ int main() {
             advance(6);
         }
         assert(life.post.complete(w));
-        assert(life.post.people[0].spec.model==95 && life.post.people[1].spec.model==96);
+        for(int i=0;i<2;++i) { const int m=life.post.people[i].spec.model; assert(m==95+i || m==118 || m==119); }
         assert(refreshments.kind==venues[site].activity);
         if(site==Depot) assert(patrolModel==216);
         if(site==Malibu) {
@@ -926,7 +980,7 @@ int main() {
         auto& pair=home.leisure[i];
         assert(pair.complete(w) && pair.sitting && estateFurniture[i].active);
         assert(pair.people[0].spec.type==13 && pair.people[1].spec.type==13);
-        assert(pair.people[0].spec.model!=pair.people[1].spec.model);
+        assert(pair.people[0].spec.model!=pair.people[1].spec.model && pair.people[0].spec.model!=0);
     }
     assert(gameHands.kind==Activity::Chess && estateFurniture[0].kind==Activity::Chess && estateFurniture[1].kind==Activity::Pizza);
     assert(estateFurniture[2].kind==Activity::Bench && refreshments.kind==Activity::Pizza);
@@ -985,9 +1039,7 @@ int main() {
     gangScenario(w);
     operationScenario(w);
     partyScenario(w);
-#ifdef WZ_III
     respectScenario(w);
-#endif
 #ifndef WZ_III
     warningScenario(w);
     businessScenario(w);

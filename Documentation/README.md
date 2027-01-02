@@ -1,6 +1,30 @@
-# Classic War Zones v0.31
+# Classic War Zones v0.33
 
 A standalone, experimental free-roam combat plugin for original Windows GTA III and Vice City 1.0 English. The [install guide](INSTALL.txt) covers controls, settings and a first test. The Install directory contains both game builds. No game content, ASI loader or Classic Ragdolls binaries are bundled.
+
+## Changes in v0.33
+
+Vice City only. Not played yet.
+
+- `Mob` in `Encounter.h` is where the story is with Sonny: `Away`, `Moved` (Rub Out, global 956), `Beaten` (Keep Your Friends Close, global 1080). `followMob()` in `Classic.cpp` reads it every tick. `nativeCrew()` gives Viceport to Diaz or the Forellis. Nothing is written to the script or the save.
+- `Holdings`: Diaz cannot hold or win a block once he is dead. After the finale the Forellis win nothing and only Tommy can take their last block. `mobGone()` then takes them out of every rotation.
+- `Respect.h`: sixth side, `Forellis`. -30 after Rub Out, enemies after Cap the Collector (global 1076). Files of v0.32 with five numbers still load.
+- The Forellis share ped type 11 with every security guard. `MobTally` counts them by their two models instead (0x7D8E30, the game's counter of dead by model), and the type's own orders are ignored for them.
+- `dgoona` and `dgoonc`, the men of Bar Brawl, load into free special-character slots like the Forellis do. `barGuy()` returns 0 until one is there, and nobody waits for it, except a war, for 0.9 s.
+- `ModelBatch` and `SceneLoads` have room for ten models instead of seven.
+- Tests: story and blocks in `tests/turf.cpp` and `tests/respect.cpp`, slots in `tests/wardrobe.cpp`, corners, docks and the one-in-three mix in `tests/street.cpp`. The story was also run inside the original `gta-vc.exe`, loaded but not playing.
+
+## Changes in v0.32
+
+Vice City gets respect. GTA III had it since v0.28; until now it was not compiled into the Vice City plugin. Not played yet.
+
+- `Respect.h`: `Feel`, `Standing`, `Deeds` and `Memory` are shared. Each game has its own sides, story and bonds. Vice City: Cubans, Haitians, Sharks, Bikers, Diaz. Not included: the Forellis, who have no blocks here, and Tommy's own men.
+- `story[]` maps Vice City's "mission passed" globals. Enemies for good: Diaz after Rub Out, Haitians after Trojan Voodoo. A gang that still has missions for him never falls below -45, so nobody is shot at on the way to a mission.
+- `Respect.inl`: order "attack the player" in the ped types (0xA0DA64, +0x18, bit 0), kills by type (0x94DB64), rampage state (0xA10A72), meters from the HUD hook (0x557320). Orders that exist only during a mission are ignored.
+- Kills in a war for a block weigh 2 instead of 12.
+- Both games: an insult at a working place is kept until respect is next updated. Before, it could fall between two updates and be lost.
+- Saved in `ViceCityWarZones.rsp` next to the plugin. Saved games are not touched.
+- Tests: `tests/respect.cpp` and `tests/street.cpp` run for both games. The live side was also run inside the original `gta-vc.exe`, loaded but not playing.
 
 ## Changes in v0.31
 

@@ -48,6 +48,7 @@ template<class T> T at(Word a) {
     else { Man* m=nullptr; for(auto& x:people) if(a==Word(&x)+0x354) m=&x; assert(m); return &m->hp; }
 }
 struct Native {
+    static bool vercettiSkin(int m) { return m==95 || m==96 || m==118; }
     Pool* pool{}; void* player{};
     static bool kept(void* p) { return static_cast<Man*>(p)->owner==2 && static_cast<Man*>(p)->lazy; }
     Actor hero() const { Actor a{}; a.id={player,-7}; a.guest=true; return a; }
